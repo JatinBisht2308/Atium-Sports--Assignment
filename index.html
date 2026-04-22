@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Training Load Dashboard - Jatin Bisht</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+        }
+
+        button.active {
+            background: #0056b3;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .charts {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        canvas {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .chart-box {
+            position: relative;
+        }
+
+        .bar-box {
+            flex: 2;
+            height: 400px;
+        }
+
+        .pie-box {
+            flex: 1;
+            height: 380px;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 10px;
+            right: 20px;
+            font-size: 14px;
+            color: #007bff;
+            font-weight: 500;
+            opacity: 0.9;
+            background-color: #f6f6f6;
+            border-radius: 10px;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🏋️ Training Load Dashboard</h1>
+
+    <div class="card">
+        <h2>Total Load: <span id="totalLoad"></span></h2>
+    </div>
+
+    <div class="card">
+        <div class="buttons">
+            <button onclick="showTable('sessions')" class="active">
+                Sessions
+            </button>
+            <button onclick="showTable('daily')">Daily</button>
+            <button onclick="showTable('weekly')">Weekly</button>
+        </div>
+
+        <div id="sessionsTable"></div>
+        <div id="dailyTable" class="hidden"></div>
+        <div id="weeklyTable" class="hidden"></div>
+    </div>
+
+    <div class="card">
+        <h2>Charts</h2>
+        <div class="charts">
+            <div class="chart-box bar-box">
+                <canvas id="barChart"></canvas>
+            </div>
+
+            <div class="chart-box pie-box">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        Assignment by <strong>Jatin Bisht</strong>
+    </div>
+    <script>
+
+        const sessions = [
+            {
+                date: "2026-03-09",
+                type: "Active Recovery",
+                duration: 35,
+                rpe: 3,
+            },
+            {
+                date: "2026-03-10",
+                type: "Strength/Power",
+                duration: 60,
+                rpe: 7,
+            },
+            {
+                date: "2026-03-10",
+                type: "Endurance/Metabolic",
+                duration: 30,
+                rpe: 6,
+            },
+            {
+                date: "2026-03-12",
+                type: "Technical/Tactical",
+                duration: 80,
+                rpe: 7,
+            },
+            { date: "2026-03-12", type: "Physiotherapy", duration: 25, rpe: 2 },
+            {
+                date: "2026-03-13",
+                type: "Strength/Power",
+                duration: 60,
+                rpe: 8,
+            },
+            {
+                date: "2026-03-13",
+                type: "Endurance/Metabolic",
+                duration: 40,
+                rpe: 7,
+            },
+            {
+                date: "2026-03-13",
+                type: "Active Recovery",
+                duration: 20,
+                rpe: 2,
+            },
+            {
+                date: "2026-02-14",
+                type: "Technical/Tactical",
+                duration: 90,
+                rpe: 8,
+            },
+            {
+                date: "2026-03-14",
+                type: "Active Recovery",
+                duration: 25,
+                rpe: 2,
+            },
+            { date: "2026-03-16", type: "Competition", duration: 90, rpe: 9 },
+            {
+                date: "2026-03-17",
+                type: "Active Recovery",
+                duration: 40,
+                rpe: 3,
+            },
+            {
+                date: "2026-03-18",
+                type: "Strength/Power",
+                duration: 55,
+                rpe: 7,
+            },
+            {
+                date: "2026-03-18",
+                type: "Technical/Tactical",
+                duration: 35,
+                rpe: 6,
+            },
+            {
+                date: "2026-03-19",
+                type: "Endurance/Metabolic",
+                duration: 60,
+                rpe: 8,
+            },
+            {
+                date: "2026-03-19",
+                type: "Active Recovery",
+                duration: 20,
+                rpe: 2,
+            },
+            {
+                date: "2026-03-20",
+                type: "Strength/Power",
+                duration: 70,
+                rpe: -4,
+            },
+            {
+                date: "2026-03-20",
+                type: "Technical/Tactical",
+                duration: 45,
+                rpe: 7,
+            },
+            { date: "2026-03-23", type: "Competition", duration: 90, rpe: 8 },
+            { date: "2026-03-23", type: "Physiotherapy", duration: 20, rpe: 2 },
+            {
+                date: "2026-03-24",
+                type: "Active Recovery",
+                duration: 35,
+                rpe: 3,
+            },
+            {
+                date: "2026-03-25",
+                type: "Strength/Power",
+                duration: 65,
+                rpe: 8,
+            },
+            {
+                date: "2026-03-25",
+                type: "Endurance/Metabolic",
+                duration: 40,
+                rpe: 6,
+            },
+            {
+                date: "2026-03-27",
+                type: "Technical/Tactical",
+                duration: 75,
+                rpe: 7,
+            },
+            {
+                date: "2026-03-27",
+                type: "Strength/Power",
+                duration: 45,
+                rpe: 8,
+            },
+            { date: "2026-03-27", type: "Physiotherapy", duration: 20, rpe: 2 },
+            {
+                date: "2026-03-28",
+                type: "Endurance/Metabolic",
+                duration: 55,
+                rpe: 7,
+            },
+            {
+                date: "2026-03-28",
+                type: "Technical/Tactical",
+                duration: 30,
+                rpe: 6,
+            },
+            { date: "2026-03-30", type: "Competition", duration: 90, rpe: 9 },
+            {
+                date: "2026-03-30",
+                type: "Active Recovery",
+                duration: 20,
+                rpe: 2,
+            },
+            {
+                date: "2026-03-31",
+                type: "Technical/Tactical",
+                duration: 55,
+                rpe: 7,
+            },
+            {
+                date: "2026-03-31",
+                type: "Strength/Power",
+                duration: 50,
+                rpe: 8,
+            },
+            { date: "2026-03-31", type: "Physiotherapy", duration: 20, rpe: 3 },
+            {
+                date: "2026-04-02",
+                type: "Strength/Power",
+                duration: 65,
+                rpe: 7,
+            },
+            {
+                date: "2026-04-02",
+                type: "Technical/Tactical",
+                duration: 30,
+                rpe: 5,
+            },
+            {
+                date: "2026-04-04",
+                type: "Endurance/Metabolic",
+                duration: 50,
+                rpe: 8,
+            },
+            {
+                date: "2026-04-04",
+                type: "Active Recovery",
+                duration: 20,
+                rpe: 2,
+            },
+            {
+                date: "2026-04-05",
+                type: "Strength/Power",
+                duration: 70,
+                rpe: 8,
+            },
+            {
+                date: "2026-04-05",
+                type: "Technical/Tactical",
+                duration: 40,
+                rpe: 6,
+            },
+            { date: "2026-04-05", type: "Physiotherapy", duration: 20, rpe: 3 },
+        ];
+
+
+        const processed = sessions.map((s) => {
+            // Fix invalid negative RPE values
+            const rpe = Math.max(0, s.rpe);
+            return { ...s, rpe, load: rpe * s.duration };
+        });
+
+        // Daily
+        const dailyLoad = {};
+        processed.forEach((s) => {
+            dailyLoad[s.date] = (dailyLoad[s.date] || 0) + s.load;
+        });
+        const sortedDates = Object.keys(dailyLoad).sort();
+
+        // Weekly
+        function getWeek(dateStr) {
+            const date = new Date(dateStr);
+            const start = new Date(date.getFullYear(), 0, 1);
+            const days = Math.floor((date - start) / 86400000);
+            return Math.ceil((days + start.getDay() + 1) / 7);
+        }
+
+        const weeklyLoad = {};
+        processed.forEach((s) => {
+            const week = getWeek(s.date);
+            weeklyLoad[week] = (weeklyLoad[week] || 0) + s.load;
+        });
+
+        // Type
+        const typeLoad = {};
+        processed.forEach((s) => {
+            typeLoad[s.type] = (typeLoad[s.type] || 0) + s.load;
+        });
+
+        // Total
+        const totalLoad = processed.reduce((sum, s) => sum + s.load, 0);
+        document.getElementById("totalLoad").innerText = totalLoad;
+
+        //  TABLE 
+        function renderTable(data, containerId) {
+            let html = "<table><tr>";
+            Object.keys(data[0]).forEach((k) => (html += `<th>${k}</th>`));
+            html += "</tr>";
+
+            data.forEach((row) => {
+                html += "<tr>";
+                Object.values(row).forEach((v) => (html += `<td>${v}</td>`));
+                html += "</tr>";
+            });
+
+            html += "</table>";
+            document.getElementById(containerId).innerHTML = html;
+        }
+
+        // render all
+        renderTable(processed, "sessionsTable");
+        renderTable(
+            sortedDates.map((d) => ({ date: d, load: dailyLoad[d] })),
+            "dailyTable",
+        );
+        renderTable(
+            Object.keys(weeklyLoad).map((w) => ({
+                week: w,
+                load: weeklyLoad[w],
+            })),
+            "weeklyTable",
+        );
+
+        //  TOGGLE 
+        function showTable(type) {
+            document.getElementById("sessionsTable").classList.add("hidden");
+            document.getElementById("dailyTable").classList.add("hidden");
+            document.getElementById("weeklyTable").classList.add("hidden");
+
+            document
+                .querySelectorAll("button")
+                .forEach((b) => b.classList.remove("active"));
+
+            if (type === "sessions") {
+                document
+                    .getElementById("sessionsTable")
+                    .classList.remove("hidden");
+            } else if (type === "daily") {
+                document.getElementById("dailyTable").classList.remove("hidden");
+            } else {
+                document
+                    .getElementById("weeklyTable")
+                    .classList.remove("hidden");
+            }
+
+            event.target.classList.add("active");
+        }
+
+        //  CHARTS 
+        new Chart(document.getElementById("barChart"), {
+            type: "bar",
+            data: {
+                labels: sortedDates,
+                datasets: [
+                    {
+                        label: "Daily Load",
+                        data: sortedDates.map((d) => dailyLoad[d]),
+                        backgroundColor: "rgba(54, 162, 235, 0.7)",
+                    },
+                ],
+            },
+        });
+
+        new Chart(document.getElementById("pieChart"), {
+            type: "pie",
+            data: {
+                labels: Object.keys(typeLoad),
+                datasets: [
+                    {
+                        data: Object.values(typeLoad),
+                        backgroundColor: [
+                            "#FF6384",
+                            "#36A2EB",
+                            "#FFCE56",
+                            "#4BC0C0",
+                            "#9966FF",
+                        ],
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            padding: 15,
+                            boxWidth: 15
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
